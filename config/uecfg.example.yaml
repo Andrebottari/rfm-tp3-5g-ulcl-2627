@@ -1,3 +1,5 @@
+# Adaptado de free5gc-compose v4.1.0 (Apache-2.0); licença em config/LICENSE.
+# Alterações deste projeto: SUPI de demonstração e placeholders de chaves geradas por instalação.
 # IMSI number of the UE. IMSI = [MCC|MNC|MSISDN] (In total 15 digits)
 supi: "imsi-208930026110001"
 # Mobile Country Code value of HPLMN

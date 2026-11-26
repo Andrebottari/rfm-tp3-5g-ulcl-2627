@@ -33,4 +33,30 @@ A validação fez apenas smoke tests. Nenhuma comparação formal O1/O3, tabela 
 
 ## Teste de clone limpo desta revisão
 
-**Pendente de execução antes da publicação.** Esta secção será atualizada apenas com os resultados efetivamente observados, distinguindo os testes estáticos, a execução em VM independente e as limitações. A sintaxe Compose e as revisões fixadas já foram verificadas durante a preparação.
+Executado em 26/11/2026 numa segunda VM, criada de raiz a partir da ISO Ubuntu Server 22.04.5 amd64 cujo SHA-256 consta do manifesto. Recursos: 4 CPUs, 4 GiB de RAM e disco virtual de 30 GiB. A instalação original permaneceu desligada durante este teste.
+
+Antes da publicação, o código foi transportado por Git bundle e clonado com a branch `main` explícita. Os submódulos foram obtidos dos repositórios públicos, os pacotes dos arquivos Ubuntu e as imagens dos registos públicos pelos digests fixados. Não foram copiados discos, estado MongoDB, configurações pessoais ou chaves da instalação original. Foram criados um utilizador, uma chave SSH e segredos de assinante independentes. O sudo sem palavra-passe usado nesta VM descartável permitiu a execução não interativa; o procedimento normal admite sudo com palavra-passe.
+
+| Verificação na VM independente | Resultado |
+|---|---|
+| Clone recursivo, revisões Git e referências imutáveis das 18 imagens | PASS |
+| Instalação dos pacotes nas versões documentadas e compilação de gtp5g 0.9.14 | PASS |
+| Kernel 5.15.0-204-generic, TUN, encaminhamento e Docker | PASS |
+| Preparação idempotente, segredos próprios e perfil de assinante coerente | PASS |
+| 18 contentores em execução; sem OOM ou reinícios automáticos na janela observada | PASS |
+| Registo do UE, sessão PDU e interface `uesimtun0` | PASS |
+| Ambos os UPFs operacionais e respostas PFCP de heartbeat | PASS |
+| Um pedido HTTP a cada D1/D2/D3 pela interface UE, com resposta esperada | PASS |
+| WebUI HTTP 200 através do encaminhamento NAT e helper SSH público | PASS |
+| Compilação do filtro e captura/leitura temporária de um pacote PFCP | PASS |
+| Paragem, restauro do baseline e reinício completo do sistema operativo | PASS |
+| Após reiniciar: mesmas imagens e chaves, 18 serviços e três pedidos HTTP bem-sucedidos | PASS |
+| Árvore Git limpa após preparação, compilação e execução | PASS |
+
+O restauro foi testado acrescentando apenas um comentário à cópia local de `uerouting.yaml` e verificando a igualdade com o baseline depois de `prepare.py --restore`. Não foi alterado o prefixo de destino nem realizado o ensaio O4. A captura temporária foi eliminada depois da leitura; não constitui uma análise académica.
+
+O teste revelou que `sudo -v` isolado falhava num smoke test não interativo mesmo com sudo autorizado sem palavra-passe. O helper passou a tentar `sudo -n true` antes de pedir autenticação; o smoke test completo passou antes e depois do reinício. Os comandos de instalação com versões explícitas do README foram novamente executados na VM independente e aceitaram todos os pacotes instalados.
+
+## Limites da verificação
+
+A instalação do sistema anfitrião e do VirtualBox não foi repetida de raiz; foi usado o anfitrião existente com a versão documentada. Outros anfitriões, arquiteturas ARM, kernels e versões de dependências não foram validados. O teste cobre arranque, conectividade e diagnóstico básicos, não disponibilidade prolongada, billing integral, descodificação NAS ou as análises formais O1–O4. Os pacotes transitivos dependem dos arquivos Ubuntu; fixar versões não garante que esses arquivos continuem disponíveis no futuro. Os certificados upstream e as credenciais iniciais da WebUI são exclusivamente de demonstração.

@@ -50,8 +50,8 @@ As revisões e pacotes observados estão em [versions.lock.json](versions.lock.j
 | BusyBox | 1.37.0, digest fixado | Três servidores HTTP; contentores | `docker exec rfm-tp3-destino-d1-1 busybox --help` | Sim, para os destinos locais |
 | Git | 2.34.1 na VM; 2.56.1 no anfitrião | Clonar e fixar dependências; APT | `git --version` | Sim |
 | OpenSSH | 8.9p1 na VM; 10.2p1 no anfitrião | Acesso remoto e cópia; APT | `ssh -V` | Para o percurso SSH |
-| Bash e coreutils | Distribuição Ubuntu 22.04.5 | Scripts, `date`, `dirname`, `grep`; sistema base | `bash --version` | Sim |
-| build-essential / GCC / make / libmnl-dev | 12.9ubuntu3 / GCC 11 / make 4.3 / 1.0.4 | Compilar gtp5g; APT | `gcc --version`; `make --version` | Na primeira instalação |
+| Bash e coreutils | 5.1.16 / 8.32 no Ubuntu validado | Scripts, `date`, `dirname`, `grep`; sistema base | `bash --version` | Sim |
+| build-essential / GCC / make / libmnl-dev | 12.9ubuntu3 / GCC 11.4.0 / make 4.3 / 1.0.4 | Compilar gtp5g; APT | `gcc --version`; `make --version` | Na primeira instalação |
 | Python / PyYAML | Python 3.10.12; PyYAML 5.4.1 na VM | Preparação e assinante; APT | `python3 --version`; `python3 -c 'import yaml; print(yaml.__version__)'` | Sim |
 | curl / iproute2 / util-linux | curl 7.81.0; ferramentas do Ubuntu validado | HTTP, `ip`, `ss`, `nsenter`; APT/sistema | `curl --version`; `command -v ip ss nsenter` | Sim para diagnóstico/smoke |
 | tcpdump / libpcap | 4.99.1 / 1.10.1 | Captura na VM; APT | `tcpdump --version` | Sim para capturas |
@@ -122,6 +122,7 @@ ISO="$HOME/Downloads/ubuntu-22.04.5-live-server-amd64.iso"
 sha256sum "$ISO"
 source .env.local
 mkdir -p .local/vm
+chmod 700 .local
 VBoxManage createvm --name "$RFM_VM_NAME" --ostype Ubuntu22_64 --basefolder "$PWD/.local/vm" --register
 VBoxManage modifyvm "$RFM_VM_NAME" --memory 4096 --cpus 4 --nic1 nat --graphicscontroller vmsvga --vram 16 --boot1 disk --boot2 dvd
 VBoxManage modifyvm "$RFM_VM_NAME" --natpf1 "ssh,tcp,127.0.0.1,$RFM_SSH_PORT,,22" --natpf1 "webui,tcp,127.0.0.1,$RFM_WEBUI_PORT,,5000"
@@ -149,6 +150,8 @@ Com o utilizador/porta definidos em `.env.local`, criar e instalar a chave públ
 
 ```bash
 source .env.local
+mkdir -p "$HOME/.ssh"
+chmod 700 "$HOME/.ssh"
 ssh-keygen -t ed25519 -f "$RFM_SSH_KEY" -C rfm-tp3
 ssh-copy-id -i "$RFM_SSH_KEY.pub" -p "$RFM_SSH_PORT" "$RFM_SSH_USER@$RFM_SSH_HOST"
 ./scripts/ssh.sh
@@ -178,14 +181,21 @@ Entrar novamente por SSH e confirmar `uname -r`. Se houver um kernel mais recent
 Instalar as ferramentas e as versões fixadas do Docker:
 
 ```bash
-sudo apt-get install git openssh-server build-essential libmnl-dev curl python3 python3-yaml tcpdump openssl
+sudo apt-get install \
+  git=1:2.34.1-1ubuntu1.18 openssh-server=1:8.9p1-3ubuntu0.18 build-essential=12.9ubuntu3 \
+  gcc=4:11.2.0-1ubuntu1 gcc-11=11.4.0-1ubuntu1~22.04.3 make=4.3-4.1build1 \
+  libmnl-dev=1.0.4-3build2 curl=7.81.0-1ubuntu1.30 python3=3.10.6-1~22.04.1 \
+  python3.10=3.10.12-1~22.04.18 python3-yaml=5.4.1-1ubuntu1 tcpdump=4.99.1-3ubuntu0.2 \
+  openssl=3.0.2-0ubuntu1.30 iproute2=5.15.0-1ubuntu2 util-linux=2.37.2-4ubuntu3.6 \
+  bash=5.1-6ubuntu1.1 coreutils=8.32-4.1ubuntu1.4
 sudo apt-get install docker.io=29.1.3-0ubuntu3~22.04.2 docker-compose-v2=2.40.3+ds1-0ubuntu1~22.04.1
+sudo apt-mark hold docker.io docker-compose-v2 linux-generic linux-image-generic linux-headers-generic linux-image-5.15.0-204-generic linux-headers-5.15.0-204-generic
 sudo systemctl enable --now docker
 sudo usermod -aG docker "$USER"
 exit
 ```
 
-O APT deve terminar sem erros. Sair e voltar a entrar por SSH aplica o grupo `docker`; isso evita executar o laboratório como root. Confirmar `docker info` e `docker compose version`. As versões dos restantes pacotes observados estão no manifesto; transições futuras do arquivo Ubuntu podem exigir nova validação. Não é executado um upgrade geral do sistema.
+O APT deve terminar sem erros. Sair e voltar a entrar por SSH aplica o grupo `docker`; isso evita executar o laboratório como root. Confirmar `docker info` e `docker compose version`. O `apt-mark hold` mantém Docker e a linha/revisão do kernel escolhidos durante o trabalho; conferir com `apt-mark showhold` e rever qualquer atualização em grupo. As dependências diretas são instaladas nas revisões do manifesto; as dependências transitivas continuam a ser resolvidas pelo arquivo Ubuntu. Transições futuras do arquivo Ubuntu podem exigir nova validação. Não é executado um upgrade geral do sistema.
 
 ### 4. Obter o código e instalar gtp5g — VM
 
@@ -221,10 +231,11 @@ python3 scripts/prepare.py
 ```bash
 ./scripts/lab.sh up
 ./scripts/lab.sh compose ps -a
+curl --fail --silent http://127.0.0.1:5000/ >/dev/null && echo WebUI_OK
 python3 scripts/subscriber.py
 ```
 
-Os 18 contentores devem aparecer como `Up`. O terceiro comando pede a senha da WebUI e cria um perfil compatível com o UE local: SUPI/PLMN do baseline, DNN `internet`, slices correspondentes e charging Offline. Numa base **nova de demonstração**, upstream usa o utilizador `admin` e a senha pública inicial `free5gc`; essa não é uma senha pessoal do projeto. Alterar o acesso pela WebUI se o ambiente for partilhado. O script não imprime nem publica K/OPc e não sobrescreve silenciosamente um assinante existente.
+Os 18 contentores devem aparecer como `Up`. A verificação HTTP deve mostrar `WebUI_OK`; se a inicialização ainda estiver em curso, aguardar alguns segundos e repeti-la antes de continuar. O último comando pede a senha da WebUI e cria um perfil compatível com o UE local: SUPI/PLMN do baseline, DNN `internet`, slices correspondentes e charging Offline. Numa base **nova de demonstração**, upstream usa o utilizador `admin` e a senha pública inicial `free5gc`; essa não é uma senha pessoal do projeto. Alterar o acesso pela WebUI se o ambiente for partilhado. O script não imprime nem publica K/OPc e não sobrescreve silenciosamente um assinante existente.
 
 O Compose cria automaticamente a rede `privnet`/bridge `br-free5gc`, o volume MongoDB e os servidores HTTP D1 `.201`, D2 `.202`, D3 `.203` na rede `10.100.200.0/24`, porta 8080. Não criar redes ou assinantes manualmente com valores diferentes. No anfitrião, abrir <http://127.0.0.1:15000> e confirmar que o assinante está listado.
 

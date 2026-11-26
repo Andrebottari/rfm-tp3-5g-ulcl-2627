@@ -12,7 +12,10 @@
     "tcpdump": "4.99.1",
     "wireshark": "4.6.4",
     "ubuntu_iso": "ubuntu-22.04.5-live-server-amd64.iso",
-    "ubuntu_iso_sha256": "9bc6028870aef3f74f4e16b900008179e78b130e6b0b9a140635434a46aa98b0"
+    "ubuntu_iso_sha256": "9bc6028870aef3f74f4e16b900008179e78b130e6b0b9a140635434a46aa98b0",
+    "bash": "5.1.16",
+    "coreutils": "8.32",
+    "gcc_runtime": "11.4.0"
   },
   "git": {
     "free5gc-compose": {
@@ -38,6 +41,13 @@
     "gcc": "4:11.2.0-1ubuntu1",
     "curl": "7.81.0-1ubuntu1.30",
     "openssl": "3.0.2-0ubuntu1.30",
-    "build-essential": "12.9ubuntu3"
+    "build-essential": "12.9ubuntu3",
+    "coreutils": "8.32-4.1ubuntu1.4",
+    "gcc-11": "11.4.0-1ubuntu1~22.04.3",
+    "bash": "5.1-6ubuntu1.1",
+    "iproute2": "5.15.0-1ubuntu2",
+    "python3": "3.10.6-1~22.04.1",
+    "python3.10": "3.10.12-1~22.04.18",
+    "util-linux": "2.37.2-4ubuntu3.6"
   }
 }
