@@ -9,7 +9,9 @@ container=$("$ROOT/scripts/lab.sh" compose ps -q ueransim)
 docker exec "$container" pgrep -x nr-ue >/dev/null || { echo 'Iniciar o UE antes do smoke test.' >&2; exit 1; }
 docker exec "$container" grep -q 'Initial Registration is successful' /ueransim/ue-lab.log
 docker exec "$container" grep -q 'PDU Session establishment is successful' /ueransim/ue-lab.log
-sudo -v
+if ! sudo -n true 2>/dev/null; then
+  sudo -v
+fi
 pid=$(docker inspect -f '{{.State.Pid}}' "$container")
 for n in 1 2 3; do
   response=$(sudo -n nsenter -t "$pid" -n curl --interface uesimtun0 --fail --silent --show-error --max-time 5 "http://10.100.200.20$n:8080/")
