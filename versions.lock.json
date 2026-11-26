@@ -1,0 +1,43 @@
+{
+  "platform": {
+    "guest_os": "Ubuntu Server 22.04.5 LTS amd64",
+    "kernel": "5.15.0-204-generic",
+    "kernel_package": "5.15.0-204.214",
+    "host_validated": "Ubuntu 26.04.1 LTS amd64",
+    "virtualbox": "7.2.16r174877",
+    "ueransim": "3.3.0",
+    "mongodb": "4.4.30",
+    "busybox": "1.37.0",
+    "python_runtime": "3.10.12",
+    "tcpdump": "4.99.1",
+    "wireshark": "4.6.4",
+    "ubuntu_iso": "ubuntu-22.04.5-live-server-amd64.iso",
+    "ubuntu_iso_sha256": "9bc6028870aef3f74f4e16b900008179e78b130e6b0b9a140635434a46aa98b0"
+  },
+  "git": {
+    "free5gc-compose": {
+      "url": "https://github.com/free5gc/free5gc-compose.git",
+      "tag": "v4.1.0",
+      "commit": "af9bb2f9cf757d0b33e5d616c08a470d172a42d1"
+    },
+    "gtp5g": {
+      "url": "https://github.com/free5gc/gtp5g.git",
+      "tag": "v0.9.14",
+      "commit": "3b9166f29812b9613447225d10beb28ef087cf4c"
+    }
+  },
+  "packages": {
+    "docker.io": "29.1.3-0ubuntu3~22.04.2",
+    "docker-compose-v2": "2.40.3+ds1-0ubuntu1~22.04.1",
+    "git": "1:2.34.1-1ubuntu1.18",
+    "openssh-server": "1:8.9p1-3ubuntu0.18",
+    "python3-yaml": "5.4.1-1ubuntu1",
+    "tcpdump": "4.99.1-3ubuntu0.2",
+    "make": "4.3-4.1build1",
+    "libmnl-dev": "1.0.4-3build2",
+    "gcc": "4:11.2.0-1ubuntu1",
+    "curl": "7.81.0-1ubuntu1.30",
+    "openssl": "3.0.2-0ubuntu1.30",
+    "build-essential": "12.9ubuntu3"
+  }
+}
